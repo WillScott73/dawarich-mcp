@@ -6,7 +6,15 @@ MCP server for [Dawarich](https://github.com/Freikin/dawarich) location tracking
 
 - **Read-only tools**:
   - `dawarich_health_check`: Check API connectivity.
-  - `dawarich_get_statistics`: Get system-wide stats.
+  - `dawarich_get_statistics`: Get system-wide stats (general, countries, distance).
+  - `dawarich_list_areas`: Geofence retrieval.
+  - `dawarich_list_visited_cities`: Historical city data.
+  - `dawarich_list_points`: Raw location point retrieval.
+  - `dawarich_list_tracks`: List recorded tracks (trips).
+  - `dawarich_list_visits`: List visited places.
+  - `dawarich_list_batches`: List import batches.
+  - `dawarich_list_exports`: List available data exports.
+  - `dawarich_get_timeline`: Get full timeline data for a specific date.
 - **Transports**:
   - `stdio` (default)
   - `http` (SSE)

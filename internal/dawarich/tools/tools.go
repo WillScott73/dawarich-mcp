@@ -16,6 +16,11 @@ func Register(s *server.MCPServer, c *client.Client) {
 	registerListAreas(s, c)
 	registerListVisitedCities(s, c)
 	registerListPoints(s, c)
+	registerListTracks(s, c)
+	registerListVisits(s, c)
+	registerListBatches(s, c)
+	registerListExports(s, c)
+	registerGetTimeline(s, c)
 }
 
 func registerHealthCheck(s *server.MCPServer, c *client.Client) {
@@ -39,8 +44,23 @@ func registerHealthCheck(s *server.MCPServer, c *client.Client) {
 func registerGetStatistics(s *server.MCPServer, c *client.Client) {
 	s.AddTool(mcp.NewTool("dawarich_get_statistics",
 		mcp.WithDescription("Get system-wide statistics from Dawarich."),
+		mcp.WithString("type", mcp.Description("Type of stats: 'general' (default), 'countries', or 'distance'")),
 	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-		res, err := c.GetStats(ctx)
+		args := request.GetArguments()
+		statType, _ := args["type"].(string)
+
+		var res interface{}
+		var err error
+
+		switch statType {
+		case "countries":
+			res, err = c.GetStatsCountries(ctx)
+		case "distance":
+			res, err = c.GetStatsDistance(ctx)
+		default:
+			res, err = c.GetStats(ctx)
+		}
+
 		if err != nil {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
@@ -99,6 +119,75 @@ func registerListPoints(s *server.MCPServer, c *client.Client) {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
 
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerListTracks(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_list_tracks",
+		mcp.WithDescription("List recorded tracks (trips)."),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		res, err := c.GetTracks(ctx)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerListVisits(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_list_visits",
+		mcp.WithDescription("List visited places."),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		res, err := c.GetVisits(ctx)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerListBatches(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_list_batches",
+		mcp.WithDescription("List import batches and their status."),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		res, err := c.GetBatches(ctx)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerListExports(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_list_exports",
+		mcp.WithDescription("List available data exports."),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		res, err := c.GetExports(ctx)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerGetTimeline(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_get_timeline",
+		mcp.WithDescription("Get timeline data (visits and tracks) for a specific date."),
+		mcp.WithString("date", mcp.Description("Date (YYYY-MM-DD)")),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		args := request.GetArguments()
+		date, _ := args["date"].(string)
+
+		res, err := c.GetTimeline(ctx, date)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
 		data, _ := json.MarshalIndent(res, "", "  ")
 		return mcp.NewToolResultText(string(data)), nil
 	})

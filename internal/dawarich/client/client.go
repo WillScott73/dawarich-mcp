@@ -81,6 +81,18 @@ func (c *Client) GetStats(ctx context.Context) (interface{}, error) {
 	return result, err
 }
 
+func (c *Client) GetStatsCountries(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "stats/countries", nil, &result)
+	return result, err
+}
+
+func (c *Client) GetStatsDistance(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "stats/distance", nil, &result)
+	return result, err
+}
+
 func (c *Client) GetAreas(ctx context.Context) (interface{}, error) {
 	var result interface{}
 	err := c.Get(ctx, "areas", nil, &result)
@@ -107,5 +119,39 @@ func (c *Client) GetPoints(ctx context.Context, startAt, endAt string) (interfac
 	}
 	var result interface{}
 	err := c.Get(ctx, "points", params, &result)
+	return result, err
+}
+
+func (c *Client) GetTracks(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "tracks", nil, &result)
+	return result, err
+}
+
+func (c *Client) GetVisits(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "visits", nil, &result)
+	return result, err
+}
+
+func (c *Client) GetBatches(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "batches", nil, &result)
+	return result, err
+}
+
+func (c *Client) GetExports(ctx context.Context) (interface{}, error) {
+	var result interface{}
+	err := c.Get(ctx, "exports", nil, &result)
+	return result, err
+}
+
+func (c *Client) GetTimeline(ctx context.Context, date string) (interface{}, error) {
+	params := make(map[string]string)
+	if date != "" {
+		params["date"] = date
+	}
+	var result interface{}
+	err := c.Get(ctx, "timeline", params, &result)
 	return result, err
 }
