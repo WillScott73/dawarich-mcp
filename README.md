@@ -33,7 +33,7 @@ Environment variables:
 
 ```bash
 # Build
-go build -o bin/dawarich-mcp ./cmd/dawarich-mcp
+go build -trimpath -ldflags="-s -w" -o bin/dawarich-mcp ./cmd/dawarich-mcp
 
 # Run in stdio mode
 DAWARICH_API_KEY=your_key ./bin/dawarich-mcp
@@ -41,3 +41,16 @@ DAWARICH_API_KEY=your_key ./bin/dawarich-mcp
 # Run in http mode
 DAWARICH_API_KEY=your_key DAWARICH_MCP_TRANSPORT=http ./bin/dawarich-mcp
 ```
+
+## Releases
+
+Tagged releases publish raw binaries for `mcpctl install-latest`:
+
+- Linux: `dawarich-mcp`
+- Windows: `dawarich-mcp.exe`
+
+Latest download URLs:
+
+https://github.com/WillScott73/dawarich-mcp/releases/latest/download/dawarich-mcp
+
+https://github.com/WillScott73/dawarich-mcp/releases/latest/download/dawarich-mcp.exe

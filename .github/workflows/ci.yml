@@ -30,10 +30,14 @@ jobs:
         run: go test -v ./...
 
       - name: Build Linux amd64
-        run: GOOS=linux GOARCH=amd64 go build -o dist/dawarich-mcp-linux-amd64 ./cmd/dawarich-mcp
+        run: |
+          mkdir -p dist
+          GOOS=linux GOARCH=amd64 go build -o dist/dawarich-mcp-linux-amd64 ./cmd/dawarich-mcp
 
       - name: Build Windows amd64
-        run: GOOS=windows GOARCH=amd64 go build -o dist/dawarich-mcp-windows-amd64.exe ./cmd/dawarich-mcp
+        run: |
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 go build -o dist/dawarich-mcp-windows-amd64.exe ./cmd/dawarich-mcp
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
