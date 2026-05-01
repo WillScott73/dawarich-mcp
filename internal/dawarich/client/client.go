@@ -155,3 +155,28 @@ func (c *Client) GetTimeline(ctx context.Context, date string) (interface{}, err
 	err := c.Get(ctx, "timeline", params, &result)
 	return result, err
 }
+
+func (c *Client) ReverseGeocode(ctx context.Context, lat, lon float64) (map[string]interface{}, error) {
+	u := fmt.Sprintf("https://nominatim.openstreetmap.org/reverse?lat=%f&lon=%f&format=json", lat, lon)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "WillScott73-Homelab-MCP/1.0")
+
+	cleanClient := &http.Client{Timeout: 10 * time.Second}
+	resp, err := cleanClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("OSM error (%s): %s", resp.Status, string(body))
+	}
+
+	var result map[string]interface{}
+	err = json.NewDecoder(resp.Body).Decode(&result)
+	return result, err
+}

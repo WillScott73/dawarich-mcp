@@ -21,6 +21,7 @@ func Register(s *server.MCPServer, c *client.Client) {
 	registerListBatches(s, c)
 	registerListExports(s, c)
 	registerGetTimeline(s, c)
+	registerReverseGeocode(s, c)
 }
 
 func registerHealthCheck(s *server.MCPServer, c *client.Client) {
@@ -188,6 +189,26 @@ func registerGetTimeline(s *server.MCPServer, c *client.Client) {
 		if err != nil {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
+		data, _ := json.MarshalIndent(res, "", "  ")
+		return mcp.NewToolResultText(string(data)), nil
+	})
+}
+
+func registerReverseGeocode(s *server.MCPServer, c *client.Client) {
+	s.AddTool(mcp.NewTool("dawarich_reverse_geocode",
+		mcp.WithDescription("Convert coordinates to a human-readable address using OpenStreetMap."),
+		mcp.WithNumber("latitude", mcp.Required(), mcp.Description("Latitude coordinate.")),
+		mcp.WithNumber("longitude", mcp.Required(), mcp.Description("Longitude coordinate.")),
+	), func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		args := request.GetArguments()
+		lat, _ := args["latitude"].(float64)
+		lon, _ := args["longitude"].(float64)
+
+		res, err := c.ReverseGeocode(ctx, lat, lon)
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+
 		data, _ := json.MarshalIndent(res, "", "  ")
 		return mcp.NewToolResultText(string(data)), nil
 	})
